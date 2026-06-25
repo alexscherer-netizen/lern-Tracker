@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lern-Tracker</title>
+<meta name="theme-color" content="#0a0f0d">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Lern-Tracker%22%2C%22short_name%22%3A%22Lernen%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0f0d%22%2C%22theme_color%22%3A%22%230a0f0d%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520192%2520192%2522%253E%253Crect%2520width%253D%2522192%2522%2520height%253D%2522192%2522%2520rx%253D%252240%2522%2520fill%253D%2522%252310b981%2522%252F%253E%253Ctext%2520x%253D%252296%2522%2520y%253D%2522128%2522%2520font-size%253D%2522110%2522%2520text-anchor%253D%2522middle%2522%2520font-family%253D%2522monospace%2522%2520fill%253D%2522%25230a0f0d%2522%253E%25E2%259C%2593%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2310b981'/%3E%3Ctext x='96' y='128' font-size='110' text-anchor='middle' font-family='monospace' fill='%230a0f0d'%3E%E2%9C%93%3C/text%3E%3C/svg%3E">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Syne:wght@600;800&display=swap');
+
+  :root{
+    --bg:#0a0f0d; --panel:#0f1714; --panel2:#13201b;
+    --line:#1d2e27; --txt:#e6f0eb; --mut:#6b8579;
+    --emerald:#10b981; --emerald-d:#065f46;
+    --open:#3a4843; --learn:#f59e0b; --sure:#10b981;
+    --barbg:#0a120f;
+    --rad:14px;
+  }
+  [data-theme="light"]{
+    --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef2f0;
+    --line:#d9e2dd; --txt:#16241e; --mut:#6b8579;
+    --emerald:#0f9b6c; --emerald-d:#c5ece0;
+    --open:#cdd8d2; --learn:#d97706; --sure:#0f9b6c;
+    --barbg:#e2e9e5;
+  }
+  [data-theme="light"] .chip.active{color:#0c3a2b}
+  [data-theme="light"] .cell.s-learn{background:rgba(217,119,6,.14)}
+  [data-theme="light"] .cell.s-sure{background:rgba(15,155,108,.14)}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:'JetBrains Mono',monospace;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:18px 14px 60px}
+
+  header{margin-bottom:18px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+  h1{font-family:'Syne',sans-serif; font-weight:800; font-size:26px; letter-spacing:-.5px}
+  h1 .x{color:var(--emerald)}
+  .sub{color:var(--mut); font-size:12px; margin-top:2px}
+  .theme-toggle{
+    background:var(--panel2); border:1px solid var(--line); color:var(--txt);
+    border-radius:10px; width:42px; height:42px; flex:none; cursor:pointer; font-size:18px;
+    display:flex; align-items:center; justify-content:center; transition:.15s;
+  }
+  .theme-toggle:hover{border-color:var(--emerald)}
+
+  /* progress */
+  .prog-card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--rad); padding:16px; margin:14px 0;
+  }
+  .prog-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px}
+  .prog-pct{font-family:'Syne',sans-serif; font-weight:800; font-size:30px; color:var(--emerald)}
+  .prog-lbl{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:1px}
+  .bar{height:10px; background:var(--barbg); border-radius:6px; overflow:hidden; display:flex}
+  .bar i{height:100%; display:block; transition:width .3s}
+  .bar .b-sure{background:var(--sure)}
+  .bar .b-learn{background:var(--learn)}
+  .legend{display:flex; gap:16px; margin-top:10px; font-size:11px; color:var(--mut); flex-wrap:wrap}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .dot{width:10px; height:10px; border-radius:3px; display:inline-block}
+  .d-open{background:var(--open)} .d-learn{background:var(--learn)} .d-sure{background:var(--sure)}
+
+  /* controls */
+  .controls{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0}
+  .controls input, .controls select, .btn{
+    background:var(--panel2); color:var(--txt); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-family:inherit; font-size:13px;
+  }
+  .controls input{flex:1; min-width:120px}
+  .btn{cursor:pointer; transition:.15s; white-space:nowrap}
+  .btn:hover{border-color:var(--emerald)}
+  .btn-go{background:var(--emerald); color:#04120c; border-color:var(--emerald); font-weight:600}
+
+  /* filter chips */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .chip{
+    background:var(--panel2); border:1px solid var(--line); color:var(--mut);
+    border-radius:20px; padding:7px 14px; font-size:12px; cursor:pointer; transition:.15s;
+  }
+  .chip.active{background:var(--emerald-d); border-color:var(--emerald); color:var(--txt)}
+
+  /* areas */
+  .area{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--rad); margin-bottom:12px; overflow:hidden;
+  }
+  .area-head{
+    display:flex; align-items:center; gap:10px; padding:13px 14px; cursor:pointer;
+    user-select:none;
+  }
+  .area-head:hover{background:var(--panel2)}
+  .area-caret{color:var(--mut); transition:transform .2s; font-size:12px}
+  .area.collapsed .area-caret{transform:rotate(-90deg)}
+  .area-name{font-family:'Syne',sans-serif; font-weight:700; font-size:15px; flex:1}
+  .area-range{color:var(--mut); font-size:11px}
+  .area-mini{height:6px; width:70px; background:var(--barbg); border-radius:4px; overflow:hidden; display:flex}
+  .area-mini i{display:block; height:100%}
+  .area-del{color:var(--mut); border:1px solid var(--line); background:var(--panel2); cursor:pointer; font-size:14px; width:34px; height:34px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center; transition:.15s}
+  .area-del:hover{color:#fff; background:#ef4444; border-color:#ef4444}
+  .area-body{padding:6px 12px 14px; display:flex; flex-wrap:wrap; gap:7px}
+  .area.collapsed .area-body{display:none}
+
+  /* number cells */
+  .cell{
+    width:52px; height:46px; border-radius:9px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--txt); font-size:13px; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:.12s; position:relative;
+  }
+  .cell:active{transform:scale(.92)}
+  .cell.s-open{background:var(--panel2); color:var(--mut)}
+  .cell.s-learn{background:rgba(245,158,11,.16); border-color:var(--learn); color:var(--learn)}
+  .cell.s-sure{background:rgba(16,185,129,.18); border-color:var(--sure); color:var(--sure)}
+  .cell.s-sure::after{content:'✓'; position:absolute; top:2px; right:4px; font-size:9px}
+
+  .empty{color:var(--mut); font-size:13px; text-align:center; padding:30px 10px; line-height:1.6}
+
+  /* add area form */
+  .addbox{background:var(--panel); border:1px dashed var(--line); border-radius:var(--rad); padding:14px; margin-bottom:14px}
+  .addbox h3{font-family:'Syne',sans-serif; font-size:14px; margin-bottom:10px; color:var(--emerald)}
+  .addrow{display:flex; gap:8px; flex-wrap:wrap}
+  .addrow input{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:9px 11px; color:var(--txt); font-family:inherit; font-size:13px}
+  .addrow input[type=text]{flex:1; min-width:130px}
+  .addrow input[type=number]{width:78px}
+  .hint{color:var(--mut); font-size:11px; margin-top:8px}
+
+  /* footer */
+  footer{margin-top:34px; border-top:1px solid var(--line); padding-top:18px; color:var(--mut); font-size:11px; line-height:1.7}
+
+  /* modal */
+  .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:100}
+  .modal-box{background:var(--panel); border:1px solid var(--line); border-radius:var(--rad); padding:20px; max-width:380px; width:100%}
+  .modal-title{font-family:'Syne',sans-serif; font-weight:700; font-size:18px; margin-bottom:10px}
+  .modal-text{color:var(--mut); font-size:13px; line-height:1.6; margin-bottom:14px}
+  .modal-check{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--txt); margin-bottom:18px; cursor:pointer}
+  .modal-check input{width:18px; height:18px; accent-color:var(--emerald)}
+  .modal-actions{display:flex; gap:10px; justify-content:flex-end}
+  .btn-danger{background:#ef4444; border-color:#ef4444; color:#fff; font-weight:600}
+  .btn-danger:hover{background:#dc2626; border-color:#dc2626}
+
+  /* copy bar */
+  .copybar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .copybar-lbl{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:1px}
+  .copybar .btn{display:flex; align-items:center; gap:6px; font-size:12px; padding:8px 12px}
+  .copybar .btn em{font-style:normal; background:var(--barbg); border-radius:6px; padding:1px 7px; font-size:11px; color:var(--mut)}
+  .copy-open:hover{border-color:var(--open)}
+  .copy-learn:hover{border-color:var(--learn)}
+  .copy-sure:hover{border-color:var(--sure)}
+  .copy-format{display:flex; gap:8px; margin-bottom:12px}
+  .copy-format .chip{flex:1; text-align:center}
+  .copy-area{width:100%; height:120px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; padding:10px; resize:vertical; margin-bottom:16px}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  @media(max-width:480px){ .cell{width:46px; height:42px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Lern<span class="x">·</span>Tracker</h1>
+      <div class="sub">1–449 · Offen → Lernen → Sicher · tippe eine Zahl zum Umschalten</div>
+    </div>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Hell/Dunkel umschalten">☀️</button>
+  </header>
+
+  <div class="prog-card">
+    <div class="prog-top">
+      <div class="prog-pct" id="pct">0%</div>
+      <div class="prog-lbl" id="counts">0 / 449 sicher</div>
+    </div>
+    <div class="bar"><i class="b-sure" id="barSure"></i><i class="b-learn" id="barLearn"></i></div>
+    <div class="legend">
+      <span><i class="dot d-sure"></i> Sicher</span>
+      <span><i class="dot d-learn"></i> Lernen</span>
+      <span><i class="dot d-open"></i> Offen</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="number" id="jump" placeholder="Springe zu Nr. (1–449)" min="1" max="449">
+    <button class="btn btn-go" onclick="jumpTo()">Los</button>
+  </div>
+
+  <div class="chips" id="chips">
+    <div class="chip active" data-f="all">Alle</div>
+    <div class="chip" data-f="open">Offen</div>
+    <div class="chip" data-f="learn">Lernen</div>
+    <div class="chip" data-f="sure">Sicher</div>
+  </div>
+
+  <div class="copybar">
+    <span class="copybar-lbl">Kopieren:</span>
+    <button class="btn copy-open" onclick="openCopy('open')">Offen <em id="cnt-open">0</em></button>
+    <button class="btn copy-learn" onclick="openCopy('learn')">Lernen <em id="cnt-learn">0</em></button>
+    <button class="btn copy-sure" onclick="openCopy('sure')">Sicher <em id="cnt-sure">0</em></button>
+  </div>
+
+  <div class="addbox">
+    <h3>+ Bereich anlegen</h3>
+    <div class="addrow">
+      <input type="text" id="aName" placeholder="Name (z. B. Lernfeld 1)">
+      <input type="number" id="aFrom" placeholder="von" min="1" max="449">
+      <input type="number" id="aTo" placeholder="bis" min="1" max="449">
+      <button class="btn btn-go" onclick="addArea()">Hinzufügen</button>
+    </div>
+    <div class="hint">Tipp: Nummern, die keinem Bereich zugeordnet sind, erscheinen automatisch unter „Ohne Bereich".</div>
+  </div>
+
+  <div id="areas"></div>
+
+  <footer>
+    <div class="toolbar">
+      <button class="btn" onclick="resetAll()">Alle zurücksetzen</button>
+      <button class="btn" onclick="exportData()">Export</button>
+      <button class="btn" onclick="fileIn.click()">Import</button>
+      <input type="file" id="fileIn" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+  </footer>
+</div>
+
+<div id="modal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">Bereich löschen?</div>
+    <div class="modal-text" id="modalText"></div>
+    <label class="modal-check"><input type="checkbox" id="modalWipe"> Markierungen der Nummern mit zurücksetzen</label>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Abbrechen</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<div id="copyModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title" id="copyTitle">Nummern kopieren</div>
+    <div class="modal-text" id="copyInfo"></div>
+    <div class="copy-format">
+      <button class="chip active" id="fmtComma" onclick="setFmt('comma')">Komma: 1, 5, 12</button>
+      <button class="chip" id="fmtLines" onclick="setFmt('lines')">Zeilen</button>
+    </div>
+    <textarea id="copyArea" class="copy-area" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeCopy()">Schließen</button>
+      <button class="btn btn-go" id="copyBtn" onclick="doCopy()">In Zwischenablage</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX = 449;
+const KEY = 'lerntracker_v1';
+const STATES = ['open','learn','sure'];
+
+let store = load();
+// store = { status: {1:'open'...}, areas:[{id,name,from,to,collapsed}] }
+
+function load(){
+  try{
+    const r = JSON.parse(localStorage.getItem(KEY));
+    if(r && r.status) return r;
+  }catch(e){}
+  return { status:{}, areas:[] };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(store)); }
+function st(n){ return store.status[n] || 'open'; }
+
+let filter = 'all';
+
+function render(){
+  const areasEl = document.getElementById('areas');
+  areasEl.innerHTML = '';
+
+  // determine which numbers belong to a user area
+  const assigned = new Set();
+  store.areas.forEach(a=>{ for(let n=a.from;n<=a.to;n++) assigned.add(n); });
+
+  // user areas
+  store.areas.forEach(a=> areasEl.appendChild(areaBlock(a)));
+
+  // leftover numbers
+  const leftover = [];
+  for(let n=1;n<=MAX;n++) if(!assigned.has(n)) leftover.push(n);
+  if(leftover.length){
+    areasEl.appendChild(areaBlock({id:'_none', name:'Ohne Bereich', _nums:leftover, collapsed:false}, true));
+  }
+
+  updateProgress();
+}
+
+function visible(n){
+  if(filter==='all') return true;
+  return st(n)===filter;
+}
+
+function areaBlock(a, isLeftover){
+  const nums = a._nums ? a._nums : range(a.from, a.to);
+  const vis = nums.filter(visible);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'area' + (a.collapsed?' collapsed':'');
+
+  // mini progress
+  const sure = nums.filter(n=>st(n)==='sure').length;
+  const learn = nums.filter(n=>st(n)==='learn').length;
+  const pS = nums.length? (sure/nums.length*100):0;
+  const pL = nums.length? (learn/nums.length*100):0;
+
+  const head = document.createElement('div');
+  head.className='area-head';
+  head.innerHTML = `
+    <span class="area-caret">▾</span>
+    <span class="area-name">${escapeHtml(a.name)}</span>
+    <span class="area-range">${a._nums? nums.length+' Nr.' : a.from+'–'+a.to} · ${sure}✓</span>
+    <span class="area-mini"><i class="b-sure" style="width:${pS}%;background:var(--sure)"></i><i class="b-learn" style="width:${pL}%;background:var(--learn)"></i></span>
+    ${isLeftover?'':`<button class="area-del" title="Bereich löschen">✕</button>`}
+  `;
+  const caretEl = head.querySelector('.area-caret');
+  const nameEl = head.querySelector('.area-name');
+  const rangeEl = head.querySelector('.area-range');
+  const toggle = ()=>{ a.collapsed = !a.collapsed; if(!isLeftover) save(); render(); };
+  caretEl.onclick = nameEl.onclick = rangeEl.onclick = toggle;
+  if(!isLeftover){
+    const delBtn = head.querySelector('.area-del');
+    const fire = (e)=>{ e.stopPropagation(); e.preventDefault(); delArea(a.id); };
+    delBtn.addEventListener('click', fire);
+  }
+  wrap.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className='area-body';
+  if(vis.length===0){
+    body.innerHTML = `<div class="empty" style="width:100%">Keine Einträge für diesen Filter.</div>`;
+  } else {
+    vis.forEach(n=>{
+      const c = document.createElement('button');
+      c.className = 'cell s-'+st(n);
+      c.textContent = n;
+      c.id = 'cell-'+n;
+      c.onclick = ()=>cycle(n);
+      body.appendChild(c);
+    });
+  }
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function cycle(n){
+  const cur = st(n);
+  const next = STATES[(STATES.indexOf(cur)+1)%3];
+  if(next==='open') delete store.status[n]; else store.status[n]=next;
+  save();
+  const c = document.getElementById('cell-'+n);
+  if(c) c.className = 'cell s-'+next;
+  // if a filter is active and the cell no longer matches, re-render
+  if(filter!=='all' && next!==filter) render(); else updateProgress();
+}
+
+function updateProgress(){
+  let sure=0, learn=0, open=0;
+  for(let n=1;n<=MAX;n++){ const s=st(n); if(s==='sure')sure++; else if(s==='learn')learn++; else open++; }
+  const pct = Math.round(sure/MAX*100);
+  document.getElementById('pct').textContent = pct+'%';
+  document.getElementById('counts').textContent = sure+' / '+MAX+' sicher · '+learn+' am Lernen';
+  document.getElementById('barSure').style.width = (sure/MAX*100)+'%';
+  document.getElementById('barLearn').style.width = (learn/MAX*100)+'%';
+  document.getElementById('cnt-open').textContent = open;
+  document.getElementById('cnt-learn').textContent = learn;
+  document.getElementById('cnt-sure').textContent = sure;
+}
+
+/* ---- areas ---- */
+function addArea(){
+  const name = document.getElementById('aName').value.trim();
+  let from = parseInt(document.getElementById('aFrom').value);
+  let to = parseInt(document.getElementById('aTo').value);
+  if(!name){ alert('Bitte einen Namen eingeben.'); return; }
+  if(isNaN(from)||isNaN(to)){ alert('Bitte „von" und „bis" angeben.'); return; }
+  if(from>to){ [from,to]=[to,from]; }
+  from=Math.max(1,from); to=Math.min(MAX,to);
+  store.areas.push({ id:'a'+Date.now(), name, from, to, collapsed:false });
+  store.areas.sort((x,y)=>x.from-y.from);
+  save();
+  document.getElementById('aName').value='';
+  document.getElementById('aFrom').value='';
+  document.getElementById('aTo').value='';
+  render();
+}
+let pendingDelId = null;
+function delArea(id){
+  const a = store.areas.find(x=>x.id===id);
+  if(!a) return;
+  pendingDelId = id;
+  document.getElementById('modalTitle').textContent = 'Bereich „'+a.name+'" löschen?';
+  document.getElementById('modalText').textContent = 'Nummern '+a.from+'–'+a.to+'. Der Bereich wird entfernt.';
+  document.getElementById('modalWipe').checked = false;
+  document.getElementById('modal').style.display = 'flex';
+}
+function closeModal(){
+  pendingDelId = null;
+  document.getElementById('modal').style.display = 'none';
+}
+function confirmDelete(){
+  const a = store.areas.find(x=>x.id===pendingDelId);
+  if(a){
+    if(document.getElementById('modalWipe').checked){
+      for(let n=a.from;n<=a.to;n++) delete store.status[n];
+    }
+    store.areas = store.areas.filter(x=>x.id!==pendingDelId);
+    save();
+  }
+  closeModal();
+  render();
+}
+
+/* ---- copy ---- */
+let copyStatus = null;
+let copyFmt = 'comma';
+const STATUS_LABEL = {open:'Offen', learn:'Lernen', sure:'Sicher'};
+
+function numbersFor(status){
+  const r=[];
+  for(let n=1;n<=MAX;n++) if(st(n)===status) r.push(n);
+  return r;
+}
+function openCopy(status){
+  copyStatus = status;
+  copyFmt = 'comma';
+  document.getElementById('fmtComma').classList.add('active');
+  document.getElementById('fmtLines').classList.remove('active');
+  const nums = numbersFor(status);
+  document.getElementById('copyTitle').textContent = 'Status „'+STATUS_LABEL[status]+'" kopieren';
+  document.getElementById('copyInfo').textContent = nums.length+' Nummer'+(nums.length===1?'':'n')+' mit diesem Status.';
+  refreshCopyArea();
+  document.getElementById('copyBtn').textContent = 'In Zwischenablage';
+  document.getElementById('copyModal').style.display = 'flex';
+}
+function setFmt(f){
+  copyFmt = f;
+  document.getElementById('fmtComma').classList.toggle('active', f==='comma');
+  document.getElementById('fmtLines').classList.toggle('active', f==='lines');
+  refreshCopyArea();
+}
+function refreshCopyArea(){
+  const nums = numbersFor(copyStatus);
+  const text = copyFmt==='comma' ? nums.join(', ') : nums.join('\n');
+  document.getElementById('copyArea').value = text;
+}
+function closeCopy(){
+  copyStatus = null;
+  document.getElementById('copyModal').style.display = 'none';
+}
+function doCopy(){
+  const ta = document.getElementById('copyArea');
+  const text = ta.value;
+  const done = ()=>{ document.getElementById('copyBtn').textContent = '✓ Kopiert'; setTimeout(()=>{ const b=document.getElementById('copyBtn'); if(b) b.textContent='In Zwischenablage'; },1500); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>{ ta.select(); document.execCommand('copy'); done(); });
+  } else {
+    ta.select(); document.execCommand('copy'); done();
+  }
+}
+
+/* ---- filters ---- */
+document.getElementById('chips').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip'); if(!chip) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  chip.classList.add('active');
+  filter = chip.dataset.f;
+  render();
+});
+
+/* ---- jump ---- */
+function jumpTo(){
+  const n = parseInt(document.getElementById('jump').value);
+  if(isNaN(n)||n<1||n>MAX){ alert('Bitte eine Zahl zwischen 1 und 449.'); return; }
+  // make sure its area is expanded
+  store.areas.forEach(a=>{ if(n>=a.from&&n<=a.to) a.collapsed=false; });
+  if(filter!=='all'){ filter='all'; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.f==='all')); }
+  render();
+  const c = document.getElementById('cell-'+n);
+  if(c){ c.scrollIntoView({behavior:'smooth',block:'center'});
+    c.style.outline='2px solid var(--emerald)';
+    setTimeout(()=>c.style.outline='',1400);
+  }
+}
+
+/* ---- data ---- */
+function resetAll(){
+  if(!confirm('Wirklich ALLE Markierungen zurücksetzen?')) return;
+  store.status={}; save(); render();
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='lern-tracker-backup.json'; a.click();
+}
+function importData(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.status){ store=d; if(!store.areas)store.areas=[]; save(); render(); alert('Import erfolgreich.'); } else alert('Ungültige Datei.'); }catch(e){ alert('Fehler beim Lesen der Datei.'); } };
+  r.readAsText(f);
+}
+
+/* ---- utils ---- */
+function range(a,b){ const r=[]; for(let i=a;i<=b;i++) r.push(i); return r; }
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---- theme ---- */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeBtn').textContent = t==='light' ? '🌙' : '☀️';
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t==='light' ? '#f4f6f5' : '#0a0f0d');
+}
+function toggleTheme(){
+  const next = (store.theme==='light') ? 'dark' : 'light';
+  store.theme = next; save(); applyTheme(next);
+}
+
+document.getElementById('jump').addEventListener('keydown',e=>{ if(e.key==='Enter') jumpTo(); });
+applyTheme(store.theme==='light' ? 'light' : 'dark');
+render();
+</script>
+</body>
+</html>
