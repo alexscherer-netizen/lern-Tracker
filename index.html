@@ -14,7 +14,7 @@
     --bg:#0a0f0d; --panel:#0f1714; --panel2:#13201b;
     --line:#1d2e27; --txt:#e6f0eb; --mut:#6b8579;
     --emerald:#10b981; --emerald-d:#065f46;
-    --open:#3a4843; --learn:#f59e0b; --sure:#10b981;
+    --open:#3a4843; --learn:#f59e0b; --sure:#10b981; --none:#64748b;
     --barbg:#0a120f;
     --rad:14px;
   }
@@ -22,13 +22,15 @@
     --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef2f0;
     --line:#d9e2dd; --txt:#16241e; --mut:#6b8579;
     --emerald:#0f9b6c; --emerald-d:#c5ece0;
-    --open:#cdd8d2; --learn:#d97706; --sure:#0f9b6c;
+    --open:#cdd8d2; --learn:#d97706; --sure:#0f9b6c; --none:#94a3b8;
     --barbg:#e2e9e5;
   }
   [data-theme="light"] .chip.active{color:#0c3a2b}
   [data-theme="light"] .cell.s-learn{background:rgba(217,119,6,.14)}
   [data-theme="light"] .cell.s-sure{background:rgba(15,155,108,.14)}
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [data-theme="light"] .cell.s-none{background:rgba(100,116,139,.12)}
+
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent}
   body{
     background:var(--bg); color:var(--txt);
     font-family:'JetBrains Mono',monospace;
@@ -48,91 +50,71 @@
   }
   .theme-toggle:hover{border-color:var(--emerald)}
 
-  /* progress */
-  .prog-card{
-    background:var(--panel); border:1px solid var(--line);
-    border-radius:var(--rad); padding:16px; margin:14px 0;
-  }
+  .prog-card{background:var(--panel); border:1px solid var(--line); border-radius:var(--rad); padding:16px; margin:14px 0}
   .prog-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px}
   .prog-pct{font-family:'Syne',sans-serif; font-weight:800; font-size:30px; color:var(--emerald)}
   .prog-lbl{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:1px}
   .bar{height:10px; background:var(--barbg); border-radius:6px; overflow:hidden; display:flex}
   .bar i{height:100%; display:block; transition:width .3s}
-  .bar .b-sure{background:var(--sure)}
-  .bar .b-learn{background:var(--learn)}
-  .legend{display:flex; gap:16px; margin-top:10px; font-size:11px; color:var(--mut); flex-wrap:wrap}
+  .legend{display:flex; gap:14px; margin-top:10px; font-size:11px; color:var(--mut); flex-wrap:wrap}
   .legend span{display:flex; align-items:center; gap:6px}
   .dot{width:10px; height:10px; border-radius:3px; display:inline-block}
-  .d-open{background:var(--open)} .d-learn{background:var(--learn)} .d-sure{background:var(--sure)}
+  .d-open{background:var(--open)} .d-learn{background:var(--learn)} .d-sure{background:var(--sure)} .d-none{background:var(--none)}
 
-  /* controls */
-  .controls{display:flex; gap:8px; flex-wrap:wrap; margin:14px 0}
-  .controls input, .controls select, .btn{
-    background:var(--panel2); color:var(--txt); border:1px solid var(--line);
-    border-radius:10px; padding:10px 12px; font-family:inherit; font-size:13px;
-  }
-  .controls input{flex:1; min-width:120px}
-  .btn{cursor:pointer; transition:.15s; white-space:nowrap}
-  .btn:hover{border-color:var(--emerald)}
-  .btn-go{background:var(--emerald); color:#04120c; border-color:var(--emerald); font-weight:600}
+  .copybar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:14px 0}
+  .copybar-lbl{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:1px}
+  .copybar .btn{display:flex; align-items:center; gap:6px; font-size:12px; padding:8px 12px}
+  .copybar .btn em{font-style:normal; background:var(--barbg); border-radius:6px; padding:1px 7px; font-size:11px; color:var(--mut)}
+  .copy-open:hover{border-color:var(--open)}
+  .copy-learn:hover{border-color:var(--learn)}
+  .copy-sure:hover{border-color:var(--sure)}
+  .copy-none:hover{border-color:var(--none)}
 
-  /* filter chips */
   .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
-  .chip{
-    background:var(--panel2); border:1px solid var(--line); color:var(--mut);
-    border-radius:20px; padding:7px 14px; font-size:12px; cursor:pointer; transition:.15s;
-  }
+  .chip{background:var(--panel2); border:1px solid var(--line); color:var(--mut); border-radius:20px; padding:7px 14px; font-size:12px; cursor:pointer; transition:.15s}
   .chip.active{background:var(--emerald-d); border-color:var(--emerald); color:var(--txt)}
 
-  /* areas */
-  .area{
-    background:var(--panel); border:1px solid var(--line);
-    border-radius:var(--rad); margin-bottom:12px; overflow:hidden;
-  }
-  .area-head{
-    display:flex; align-items:center; gap:10px; padding:13px 14px; cursor:pointer;
-    user-select:none;
-  }
-  .area-head:hover{background:var(--panel2)}
-  .area-caret{color:var(--mut); transition:transform .2s; font-size:12px}
-  .area.collapsed .area-caret{transform:rotate(-90deg)}
-  .area-name{font-family:'Syne',sans-serif; font-weight:700; font-size:15px; flex:1}
-  .area-range{color:var(--mut); font-size:11px}
-  .area-mini{height:6px; width:70px; background:var(--barbg); border-radius:4px; overflow:hidden; display:flex}
-  .area-mini i{display:block; height:100%}
-  .area-del{color:var(--mut); border:1px solid var(--line); background:var(--panel2); cursor:pointer; font-size:14px; width:34px; height:34px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center; transition:.15s}
-  .area-del:hover{color:#fff; background:#ef4444; border-color:#ef4444}
-  .area-body{padding:6px 12px 14px; display:flex; flex-wrap:wrap; gap:7px}
-  .area.collapsed .area-body{display:none}
+  .btn{background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-family:inherit; font-size:13px; cursor:pointer; transition:.15s; white-space:nowrap}
+  .btn:hover{border-color:var(--emerald)}
+  .btn-go{background:var(--emerald); color:#04120c; border-color:var(--emerald); font-weight:600}
+  .btn-danger{background:#ef4444; border-color:#ef4444; color:#fff; font-weight:600}
+  .btn-danger:hover{background:#dc2626; border-color:#dc2626}
 
-  /* number cells */
-  .cell{
-    width:52px; height:46px; border-radius:9px; border:1px solid var(--line);
-    background:var(--panel2); color:var(--txt); font-size:13px; font-weight:600;
-    cursor:pointer; display:flex; align-items:center; justify-content:center;
-    transition:.12s; position:relative;
-  }
-  .cell:active{transform:scale(.92)}
-  .cell.s-open{background:var(--panel2); color:var(--mut)}
-  .cell.s-learn{background:rgba(245,158,11,.16); border-color:var(--learn); color:var(--learn)}
-  .cell.s-sure{background:rgba(16,185,129,.18); border-color:var(--sure); color:var(--sure)}
-  .cell.s-sure::after{content:'✓'; position:absolute; top:2px; right:4px; font-size:9px}
-
-  .empty{color:var(--mut); font-size:13px; text-align:center; padding:30px 10px; line-height:1.6}
-
-  /* add area form */
   .addbox{background:var(--panel); border:1px dashed var(--line); border-radius:var(--rad); padding:14px; margin-bottom:14px}
   .addbox h3{font-family:'Syne',sans-serif; font-size:14px; margin-bottom:10px; color:var(--emerald)}
   .addrow{display:flex; gap:8px; flex-wrap:wrap}
   .addrow input{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:9px 11px; color:var(--txt); font-family:inherit; font-size:13px}
   .addrow input[type=text]{flex:1; min-width:130px}
   .addrow input[type=number]{width:78px}
-  .hint{color:var(--mut); font-size:11px; margin-top:8px}
+  .hint{color:var(--mut); font-size:11px; margin-top:8px; line-height:1.5}
 
-  /* footer */
+  .area{background:var(--panel); border:1px solid var(--line); border-radius:var(--rad); margin-bottom:12px; overflow:hidden}
+  .area-head{display:flex; align-items:center; gap:10px; padding:13px 14px; cursor:pointer; user-select:none}
+  .area-head:hover{background:var(--panel2)}
+  .area-caret{color:var(--mut); transition:transform .2s; font-size:12px}
+  .area.collapsed .area-caret{transform:rotate(-90deg)}
+  .area-name{font-family:'Syne',sans-serif; font-weight:700; font-size:15px; flex:1}
+  .area-range{color:var(--mut); font-size:11px}
+  .area-mini{height:6px; width:64px; background:var(--barbg); border-radius:4px; overflow:hidden; display:flex; flex:none}
+  .area-mini i{display:block; height:100%}
+  .area-del{color:var(--mut); border:1px solid var(--line); background:var(--panel2); cursor:pointer; font-size:14px; width:34px; height:34px; border-radius:8px; flex:none; display:flex; align-items:center; justify-content:center; transition:.15s}
+  .area-del:hover{color:#fff; background:#ef4444; border-color:#ef4444}
+  .area-body{padding:6px 12px 14px; display:flex; flex-wrap:wrap; gap:7px}
+  .area.collapsed .area-body{display:none}
+
+  .cell{width:52px; height:46px; border-radius:9px; border:1px solid var(--line); background:var(--panel2); color:var(--txt); font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.12s; position:relative}
+  .cell:active{transform:scale(.92)}
+  .cell.s-open{background:var(--panel2); color:var(--mut)}
+  .cell.s-learn{background:rgba(245,158,11,.16); border-color:var(--learn); color:var(--learn)}
+  .cell.s-sure{background:rgba(16,185,129,.18); border-color:var(--sure); color:var(--sure)}
+  .cell.s-sure::after{content:'✓'; position:absolute; top:2px; right:4px; font-size:9px}
+  .cell.s-none{background:rgba(100,116,139,.12); border-color:var(--none); color:var(--none); text-decoration:line-through; opacity:.75}
+
+  .empty{color:var(--mut); font-size:13px; text-align:center; padding:30px 10px; line-height:1.6}
+
   footer{margin-top:34px; border-top:1px solid var(--line); padding-top:18px; color:var(--mut); font-size:11px; line-height:1.7}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap}
 
-  /* modal */
   .modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:100}
   .modal-box{background:var(--panel); border:1px solid var(--line); border-radius:var(--rad); padding:20px; max-width:380px; width:100%}
   .modal-title{font-family:'Syne',sans-serif; font-weight:700; font-size:18px; margin-bottom:10px}
@@ -140,21 +122,10 @@
   .modal-check{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--txt); margin-bottom:18px; cursor:pointer}
   .modal-check input{width:18px; height:18px; accent-color:var(--emerald)}
   .modal-actions{display:flex; gap:10px; justify-content:flex-end}
-  .btn-danger{background:#ef4444; border-color:#ef4444; color:#fff; font-weight:600}
-  .btn-danger:hover{background:#dc2626; border-color:#dc2626}
-
-  /* copy bar */
-  .copybar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px}
-  .copybar-lbl{color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:1px}
-  .copybar .btn{display:flex; align-items:center; gap:6px; font-size:12px; padding:8px 12px}
-  .copybar .btn em{font-style:normal; background:var(--barbg); border-radius:6px; padding:1px 7px; font-size:11px; color:var(--mut)}
-  .copy-open:hover{border-color:var(--open)}
-  .copy-learn:hover{border-color:var(--learn)}
-  .copy-sure:hover{border-color:var(--sure)}
   .copy-format{display:flex; gap:8px; margin-bottom:12px}
   .copy-format .chip{flex:1; text-align:center}
   .copy-area{width:100%; height:120px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--txt); font-family:'JetBrains Mono',monospace; font-size:13px; padding:10px; resize:vertical; margin-bottom:16px}
-  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+
   @media(max-width:480px){ .cell{width:46px; height:42px} }
 </style>
 </head>
@@ -163,7 +134,7 @@
   <header>
     <div>
       <h1>Lern<span class="x">·</span>Tracker</h1>
-      <div class="sub">1–449 · Offen → Lernen → Sicher · tippe eine Zahl zum Umschalten</div>
+      <div class="sub">Lege Bereiche mit eigener Nummern-Spanne an · tippe eine Zahl zum Umschalten</div>
     </div>
     <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Hell/Dunkel umschalten">☀️</button>
   </header>
@@ -171,26 +142,15 @@
   <div class="prog-card">
     <div class="prog-top">
       <div class="prog-pct" id="pct">0%</div>
-      <div class="prog-lbl" id="counts">0 / 449 sicher</div>
+      <div class="prog-lbl" id="counts">0 / 0 sicher</div>
     </div>
-    <div class="bar"><i class="b-sure" id="barSure"></i><i class="b-learn" id="barLearn"></i></div>
+    <div class="bar"><i class="b-sure" id="barSure" style="background:var(--sure)"></i><i class="b-learn" id="barLearn" style="background:var(--learn)"></i></div>
     <div class="legend">
       <span><i class="dot d-sure"></i> Sicher</span>
       <span><i class="dot d-learn"></i> Lernen</span>
       <span><i class="dot d-open"></i> Offen</span>
+      <span><i class="dot d-none"></i> existiert nicht</span>
     </div>
-  </div>
-
-  <div class="controls">
-    <input type="number" id="jump" placeholder="Springe zu Nr. (1–449)" min="1" max="449">
-    <button class="btn btn-go" onclick="jumpTo()">Los</button>
-  </div>
-
-  <div class="chips" id="chips">
-    <div class="chip active" data-f="all">Alle</div>
-    <div class="chip" data-f="open">Offen</div>
-    <div class="chip" data-f="learn">Lernen</div>
-    <div class="chip" data-f="sure">Sicher</div>
   </div>
 
   <div class="copybar">
@@ -198,17 +158,26 @@
     <button class="btn copy-open" onclick="openCopy('open')">Offen <em id="cnt-open">0</em></button>
     <button class="btn copy-learn" onclick="openCopy('learn')">Lernen <em id="cnt-learn">0</em></button>
     <button class="btn copy-sure" onclick="openCopy('sure')">Sicher <em id="cnt-sure">0</em></button>
+    <button class="btn copy-none" onclick="openCopy('none')">existiert nicht <em id="cnt-none">0</em></button>
+  </div>
+
+  <div class="chips" id="chips">
+    <div class="chip active" data-f="all">Alle</div>
+    <div class="chip" data-f="open">Offen</div>
+    <div class="chip" data-f="learn">Lernen</div>
+    <div class="chip" data-f="sure">Sicher</div>
+    <div class="chip" data-f="none">existiert nicht</div>
   </div>
 
   <div class="addbox">
     <h3>+ Bereich anlegen</h3>
     <div class="addrow">
       <input type="text" id="aName" placeholder="Name (z. B. Lernfeld 1)">
-      <input type="number" id="aFrom" placeholder="von" min="1" max="449">
-      <input type="number" id="aTo" placeholder="bis" min="1" max="449">
+      <input type="number" id="aFrom" placeholder="von" min="0">
+      <input type="number" id="aTo" placeholder="bis" min="0">
       <button class="btn btn-go" onclick="addArea()">Hinzufügen</button>
     </div>
-    <div class="hint">Tipp: Nummern, die keinem Bereich zugeordnet sind, erscheinen automatisch unter „Ohne Bereich".</div>
+    <div class="hint">Jeder Bereich hat seine eigene Nummern-Spanne und ist unabhängig von den anderen.</div>
   </div>
 
   <div id="areas"></div>
@@ -227,7 +196,6 @@
   <div class="modal-box">
     <div class="modal-title" id="modalTitle">Bereich löschen?</div>
     <div class="modal-text" id="modalText"></div>
-    <label class="modal-check"><input type="checkbox" id="modalWipe"> Markierungen der Nummern mit zurücksetzen</label>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal()">Abbrechen</button>
       <button class="btn btn-danger" onclick="confirmDelete()">Löschen</button>
@@ -252,83 +220,76 @@
 </div>
 
 <script>
-const MAX = 449;
-const KEY = 'lerntracker_v1';
-const STATES = ['open','learn','sure'];
+const KEY = 'lerntracker_v2';
+const STATES = ['open','learn','sure','none'];
+const STATUS_LABEL = {open:'Offen', learn:'Lernen', sure:'Sicher', none:'existiert nicht'};
 
 let store = load();
-// store = { status: {1:'open'...}, areas:[{id,name,from,to,collapsed}] }
+// store = { areas:[{id,name,from,to,collapsed,status:{n:'learn'...}}], theme }
 
 function load(){
   try{
     const r = JSON.parse(localStorage.getItem(KEY));
-    if(r && r.status) return r;
+    if(r && Array.isArray(r.areas)) return r;
   }catch(e){}
-  return { status:{}, areas:[] };
+  return { areas:[], theme:'dark' };
 }
 function save(){ localStorage.setItem(KEY, JSON.stringify(store)); }
-function st(n){ return store.status[n] || 'open'; }
+
+function st(area, n){ return (area.status && area.status[n]) || 'open'; }
+function setSt(area, n, s){
+  if(!area.status) area.status = {};
+  if(s==='open') delete area.status[n]; else area.status[n]=s;
+}
 
 let filter = 'all';
 
+/* ---- render ---- */
 function render(){
   const areasEl = document.getElementById('areas');
   areasEl.innerHTML = '';
-
-  // determine which numbers belong to a user area
-  const assigned = new Set();
-  store.areas.forEach(a=>{ for(let n=a.from;n<=a.to;n++) assigned.add(n); });
-
-  // user areas
-  store.areas.forEach(a=> areasEl.appendChild(areaBlock(a)));
-
-  // leftover numbers
-  const leftover = [];
-  for(let n=1;n<=MAX;n++) if(!assigned.has(n)) leftover.push(n);
-  if(leftover.length){
-    areasEl.appendChild(areaBlock({id:'_none', name:'Ohne Bereich', _nums:leftover, collapsed:false}, true));
+  if(store.areas.length===0){
+    areasEl.innerHTML = '<div class="empty">Noch keine Bereiche.<br>Lege oben einen Bereich mit Name und Nummern-Spanne an.</div>';
+    updateProgress();
+    return;
   }
-
+  store.areas.forEach(a=> areasEl.appendChild(areaBlock(a)));
   updateProgress();
 }
 
-function visible(n){
-  if(filter==='all') return true;
-  return st(n)===filter;
-}
+function range(a,b){ const r=[]; for(let i=a;i<=b;i++) r.push(i); return r; }
+function visible(area,n){ return filter==='all' || st(area,n)===filter; }
 
-function areaBlock(a, isLeftover){
-  const nums = a._nums ? a._nums : range(a.from, a.to);
-  const vis = nums.filter(visible);
+function areaBlock(a){
+  const nums = range(a.from, a.to);
+  const vis = nums.filter(n=>visible(a,n));
+  const total = nums.length;
+  const sure = nums.filter(n=>st(a,n)==='sure').length;
+  const learn = nums.filter(n=>st(a,n)==='learn').length;
+  // "existiert nicht" zählt nicht zum Lernpensum -> Nenner ohne none
+  const relevant = nums.filter(n=>st(a,n)!=='none').length;
+  const pS = relevant? sure/relevant*100 : 0;
+  const pL = relevant? learn/relevant*100 : 0;
 
   const wrap = document.createElement('div');
   wrap.className = 'area' + (a.collapsed?' collapsed':'');
-
-  // mini progress
-  const sure = nums.filter(n=>st(n)==='sure').length;
-  const learn = nums.filter(n=>st(n)==='learn').length;
-  const pS = nums.length? (sure/nums.length*100):0;
-  const pL = nums.length? (learn/nums.length*100):0;
 
   const head = document.createElement('div');
   head.className='area-head';
   head.innerHTML = `
     <span class="area-caret">▾</span>
-    <span class="area-name">${escapeHtml(a.name)}</span>
-    <span class="area-range">${a._nums? nums.length+' Nr.' : a.from+'–'+a.to} · ${sure}✓</span>
-    <span class="area-mini"><i class="b-sure" style="width:${pS}%;background:var(--sure)"></i><i class="b-learn" style="width:${pL}%;background:var(--learn)"></i></span>
-    ${isLeftover?'':`<button class="area-del" title="Bereich löschen">✕</button>`}
+    <span class="area-name"></span>
+    <span class="area-range">${a.from}–${a.to} · ${sure}✓</span>
+    <span class="area-mini"><i style="width:${pS}%;background:var(--sure)"></i><i style="width:${pL}%;background:var(--learn)"></i></span>
+    <button class="area-del" title="Bereich löschen">✕</button>
   `;
-  const caretEl = head.querySelector('.area-caret');
-  const nameEl = head.querySelector('.area-name');
-  const rangeEl = head.querySelector('.area-range');
-  const toggle = ()=>{ a.collapsed = !a.collapsed; if(!isLeftover) save(); render(); };
-  caretEl.onclick = nameEl.onclick = rangeEl.onclick = toggle;
-  if(!isLeftover){
-    const delBtn = head.querySelector('.area-del');
-    const fire = (e)=>{ e.stopPropagation(); e.preventDefault(); delArea(a.id); };
-    delBtn.addEventListener('click', fire);
-  }
+  head.querySelector('.area-name').textContent = a.name;
+
+  const toggle = ()=>{ a.collapsed=!a.collapsed; save(); render(); };
+  head.querySelector('.area-caret').onclick = toggle;
+  head.querySelector('.area-name').onclick = toggle;
+  head.querySelector('.area-range').onclick = toggle;
+  head.querySelector('.area-del').addEventListener('click', e=>{ e.stopPropagation(); e.preventDefault(); delArea(a.id); });
   wrap.appendChild(head);
 
   const body = document.createElement('div');
@@ -338,10 +299,9 @@ function areaBlock(a, isLeftover){
   } else {
     vis.forEach(n=>{
       const c = document.createElement('button');
-      c.className = 'cell s-'+st(n);
+      c.className = 'cell s-'+st(a,n);
       c.textContent = n;
-      c.id = 'cell-'+n;
-      c.onclick = ()=>cycle(n);
+      c.onclick = ()=>cycle(a, n, c);
       body.appendChild(c);
     });
   }
@@ -349,28 +309,33 @@ function areaBlock(a, isLeftover){
   return wrap;
 }
 
-function cycle(n){
-  const cur = st(n);
-  const next = STATES[(STATES.indexOf(cur)+1)%3];
-  if(next==='open') delete store.status[n]; else store.status[n]=next;
+function cycle(area, n, cell){
+  const cur = st(area,n);
+  const next = STATES[(STATES.indexOf(cur)+1)%STATES.length];
+  setSt(area, n, next);
   save();
-  const c = document.getElementById('cell-'+n);
-  if(c) c.className = 'cell s-'+next;
-  // if a filter is active and the cell no longer matches, re-render
-  if(filter!=='all' && next!==filter) render(); else updateProgress();
+  if(cell) cell.className = 'cell s-'+next;
+  if(filter!=='all' && next!==filter) render(); else { render(); }
 }
 
+/* ---- progress (gesamt über alle Bereiche) ---- */
+function statusCount(status){
+  let c=0;
+  store.areas.forEach(a=>{ for(let n=a.from;n<=a.to;n++) if(st(a,n)===status) c++; });
+  return c;
+}
 function updateProgress(){
-  let sure=0, learn=0, open=0;
-  for(let n=1;n<=MAX;n++){ const s=st(n); if(s==='sure')sure++; else if(s==='learn')learn++; else open++; }
-  const pct = Math.round(sure/MAX*100);
+  const sure=statusCount('sure'), learn=statusCount('learn'), open=statusCount('open'), none=statusCount('none');
+  const relevant = sure+learn+open; // ohne "existiert nicht"
+  const pct = relevant? Math.round(sure/relevant*100):0;
   document.getElementById('pct').textContent = pct+'%';
-  document.getElementById('counts').textContent = sure+' / '+MAX+' sicher · '+learn+' am Lernen';
-  document.getElementById('barSure').style.width = (sure/MAX*100)+'%';
-  document.getElementById('barLearn').style.width = (learn/MAX*100)+'%';
+  document.getElementById('counts').textContent = sure+' / '+relevant+' sicher · '+learn+' am Lernen';
+  document.getElementById('barSure').style.width = (relevant? sure/relevant*100:0)+'%';
+  document.getElementById('barLearn').style.width = (relevant? learn/relevant*100:0)+'%';
   document.getElementById('cnt-open').textContent = open;
   document.getElementById('cnt-learn').textContent = learn;
   document.getElementById('cnt-sure').textContent = sure;
+  document.getElementById('cnt-none').textContent = none;
 }
 
 /* ---- areas ---- */
@@ -381,149 +346,114 @@ function addArea(){
   if(!name){ alert('Bitte einen Namen eingeben.'); return; }
   if(isNaN(from)||isNaN(to)){ alert('Bitte „von" und „bis" angeben.'); return; }
   if(from>to){ [from,to]=[to,from]; }
-  from=Math.max(1,from); to=Math.min(MAX,to);
-  store.areas.push({ id:'a'+Date.now(), name, from, to, collapsed:false });
-  store.areas.sort((x,y)=>x.from-y.from);
+  if(to-from > 5000){ alert('Spanne zu groß (max. 5000 Nummern).'); return; }
+  store.areas.push({ id:'a'+Date.now(), name, from, to, collapsed:false, status:{} });
   save();
   document.getElementById('aName').value='';
   document.getElementById('aFrom').value='';
   document.getElementById('aTo').value='';
   render();
 }
+
 let pendingDelId = null;
 function delArea(id){
   const a = store.areas.find(x=>x.id===id);
   if(!a) return;
   pendingDelId = id;
   document.getElementById('modalTitle').textContent = 'Bereich „'+a.name+'" löschen?';
-  document.getElementById('modalText').textContent = 'Nummern '+a.from+'–'+a.to+'. Der Bereich wird entfernt.';
-  document.getElementById('modalWipe').checked = false;
+  document.getElementById('modalText').textContent = 'Nummern '+a.from+'–'+a.to+' samt Markierungen werden entfernt.';
   document.getElementById('modal').style.display = 'flex';
 }
-function closeModal(){
-  pendingDelId = null;
-  document.getElementById('modal').style.display = 'none';
-}
+function closeModal(){ pendingDelId=null; document.getElementById('modal').style.display='none'; }
 function confirmDelete(){
-  const a = store.areas.find(x=>x.id===pendingDelId);
-  if(a){
-    if(document.getElementById('modalWipe').checked){
-      for(let n=a.from;n<=a.to;n++) delete store.status[n];
-    }
-    store.areas = store.areas.filter(x=>x.id!==pendingDelId);
-    save();
-  }
-  closeModal();
-  render();
+  store.areas = store.areas.filter(x=>x.id!==pendingDelId);
+  save(); closeModal(); render();
 }
 
 /* ---- copy ---- */
-let copyStatus = null;
-let copyFmt = 'comma';
-const STATUS_LABEL = {open:'Offen', learn:'Lernen', sure:'Sicher'};
-
+let copyStatus=null, copyFmt='comma';
 function numbersFor(status){
-  const r=[];
-  for(let n=1;n<=MAX;n++) if(st(n)===status) r.push(n);
-  return r;
+  // gruppiert nach Bereich, damit gleiche Nummern aus verschiedenen Bereichen unterscheidbar bleiben
+  const lines=[]; const flat=[];
+  store.areas.forEach(a=>{
+    const ns=[]; for(let n=a.from;n<=a.to;n++) if(st(a,n)===status){ ns.push(n); flat.push(n); }
+    if(ns.length) lines.push({name:a.name, ns});
+  });
+  return {lines, flat};
 }
 function openCopy(status){
-  copyStatus = status;
-  copyFmt = 'comma';
+  copyStatus=status; copyFmt='comma';
   document.getElementById('fmtComma').classList.add('active');
   document.getElementById('fmtLines').classList.remove('active');
-  const nums = numbersFor(status);
+  const {flat}=numbersFor(status);
   document.getElementById('copyTitle').textContent = 'Status „'+STATUS_LABEL[status]+'" kopieren';
-  document.getElementById('copyInfo').textContent = nums.length+' Nummer'+(nums.length===1?'':'n')+' mit diesem Status.';
+  document.getElementById('copyInfo').textContent = flat.length+' Nummer'+(flat.length===1?'':'n')+' mit diesem Status.';
   refreshCopyArea();
-  document.getElementById('copyBtn').textContent = 'In Zwischenablage';
-  document.getElementById('copyModal').style.display = 'flex';
+  document.getElementById('copyBtn').textContent='In Zwischenablage';
+  document.getElementById('copyModal').style.display='flex';
 }
 function setFmt(f){
-  copyFmt = f;
+  copyFmt=f;
   document.getElementById('fmtComma').classList.toggle('active', f==='comma');
   document.getElementById('fmtLines').classList.toggle('active', f==='lines');
   refreshCopyArea();
 }
 function refreshCopyArea(){
-  const nums = numbersFor(copyStatus);
-  const text = copyFmt==='comma' ? nums.join(', ') : nums.join('\n');
+  const {lines}=numbersFor(copyStatus);
+  let text;
+  if(lines.length<=1){
+    const ns = lines[0]? lines[0].ns : [];
+    text = copyFmt==='comma' ? ns.join(', ') : ns.join('\n');
+  } else {
+    // mehrere Bereiche: pro Bereich überschrift
+    text = lines.map(l=> l.name+':\n'+(copyFmt==='comma'? l.ns.join(', ') : l.ns.join('\n'))).join('\n\n');
+  }
   document.getElementById('copyArea').value = text;
 }
-function closeCopy(){
-  copyStatus = null;
-  document.getElementById('copyModal').style.display = 'none';
-}
+function closeCopy(){ copyStatus=null; document.getElementById('copyModal').style.display='none'; }
 function doCopy(){
-  const ta = document.getElementById('copyArea');
-  const text = ta.value;
-  const done = ()=>{ document.getElementById('copyBtn').textContent = '✓ Kopiert'; setTimeout(()=>{ const b=document.getElementById('copyBtn'); if(b) b.textContent='In Zwischenablage'; },1500); };
+  const ta=document.getElementById('copyArea'); const text=ta.value;
+  const done=()=>{ const b=document.getElementById('copyBtn'); b.textContent='✓ Kopiert'; setTimeout(()=>{ if(b) b.textContent='In Zwischenablage'; },1500); };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(()=>{ ta.select(); document.execCommand('copy'); done(); });
-  } else {
-    ta.select(); document.execCommand('copy'); done();
-  }
+  } else { ta.select(); document.execCommand('copy'); done(); }
 }
 
 /* ---- filters ---- */
 document.getElementById('chips').addEventListener('click', e=>{
-  const chip = e.target.closest('.chip'); if(!chip) return;
-  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  const chip=e.target.closest('.chip'); if(!chip) return;
+  document.querySelectorAll('#chips .chip').forEach(c=>c.classList.remove('active'));
   chip.classList.add('active');
-  filter = chip.dataset.f;
-  render();
+  filter=chip.dataset.f; render();
 });
-
-/* ---- jump ---- */
-function jumpTo(){
-  const n = parseInt(document.getElementById('jump').value);
-  if(isNaN(n)||n<1||n>MAX){ alert('Bitte eine Zahl zwischen 1 und 449.'); return; }
-  // make sure its area is expanded
-  store.areas.forEach(a=>{ if(n>=a.from&&n<=a.to) a.collapsed=false; });
-  if(filter!=='all'){ filter='all'; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.f==='all')); }
-  render();
-  const c = document.getElementById('cell-'+n);
-  if(c){ c.scrollIntoView({behavior:'smooth',block:'center'});
-    c.style.outline='2px solid var(--emerald)';
-    setTimeout(()=>c.style.outline='',1400);
-  }
-}
 
 /* ---- data ---- */
 function resetAll(){
-  if(!confirm('Wirklich ALLE Markierungen zurücksetzen?')) return;
-  store.status={}; save(); render();
+  if(!confirm('Wirklich ALLE Markierungen in allen Bereichen zurücksetzen?')) return;
+  store.areas.forEach(a=>a.status={}); save(); render();
 }
 function exportData(){
-  const blob = new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
+  const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='lern-tracker-backup.json'; a.click();
 }
 function importData(ev){
   const f=ev.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d.status){ store=d; if(!store.areas)store.areas=[]; save(); render(); alert('Import erfolgreich.'); } else alert('Ungültige Datei.'); }catch(e){ alert('Fehler beim Lesen der Datei.'); } };
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(d && Array.isArray(d.areas)){ store=d; if(!store.theme)store.theme='dark'; save(); applyTheme(store.theme); render(); alert('Import erfolgreich.'); } else alert('Ungültige Datei.'); }catch(e){ alert('Fehler beim Lesen der Datei.'); } };
   r.readAsText(f);
 }
-
-/* ---- utils ---- */
-function range(a,b){ const r=[]; for(let i=a;i<=b;i++) r.push(i); return r; }
-function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* ---- theme ---- */
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('themeBtn').textContent = t==='light' ? '🌙' : '☀️';
-  document.querySelector('meta[name=theme-color]').setAttribute('content', t==='light' ? '#f4f6f5' : '#0a0f0d');
+  document.getElementById('themeBtn').textContent = t==='light'?'🌙':'☀️';
+  document.querySelector('meta[name=theme-color]').setAttribute('content', t==='light'?'#f4f6f5':'#0a0f0d');
 }
-function toggleTheme(){
-  const next = (store.theme==='light') ? 'dark' : 'light';
-  store.theme = next; save(); applyTheme(next);
-}
+function toggleTheme(){ const next=store.theme==='light'?'dark':'light'; store.theme=next; save(); applyTheme(next); }
 
-document.getElementById('jump').addEventListener('keydown',e=>{ if(e.key==='Enter') jumpTo(); });
-applyTheme(store.theme==='light' ? 'light' : 'dark');
+document.getElementById('jump') && 0;
+applyTheme(store.theme==='light'?'light':'dark');
 render();
 </script>
 </body>
